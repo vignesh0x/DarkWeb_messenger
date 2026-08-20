@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Messenger{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+</head>
+<body>
+    <header class="topbar">
+        <a class="brand" href="{{ url_for('chat.index') }}">Messenger</a>
+        {% if g.user %}
+            <nav class="topbar-nav">
+                <span class="topbar-user">Signed in as <strong>{{ g.user['username'] }}</strong></span>
+                <div class="settings">
+                    <button type="button" class="btn btn-small" id="settings-btn"
+                            aria-haspopup="true" aria-expanded="false">Settings</button>
+                    <div class="settings-menu" id="settings-menu" hidden>
+                        <button type="button" class="settings-item" id="theme-toggle">
+                            <span id="theme-label">Switch to dark mode</span>
+                        </button>
+                        {% if g.user and g.user['is_admin'] %}
+                            <a class="settings-item" href="{{ url_for('admin.panel') }}">Admin panel</a>
+                        {% endif %}
+                        <a class="settings-item" href="{{ url_for('auth.logout') }}">Log out</a>
+                    </div>
+                </div>
+            </nav>
+        {% endif %}
+    </header>
+
+    <main class="container">
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                <ul class="flash">
+                    {% for message in messages %}
+                        <li>{{ message }}</li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    {% block scripts %}{% endblock %}
+</body>
+</html>

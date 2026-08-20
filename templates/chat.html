@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block title %}Chat · Messenger{% endblock %}
+
+{% block content %}
+<div class="chat-layout">
+    <aside class="user-list">
+        <h2>People</h2>
+        <input type="search" id="user-search" class="search-bar"
+               placeholder="Search users..." autocomplete="off" aria-label="Search users">
+        {% if users %}
+            <ul id="user-list">
+                {% for user in users %}
+                    <li>
+                        <button type="button"
+                                class="user-entry"
+                                data-username="{{ user['username'] }}">
+                            {{ user['username'] }}
+                        </button>
+                    </li>
+                {% endfor %}
+            </ul>
+            <p id="no-users" class="muted empty-state" hidden>No users match your search.</p>
+        {% else %}
+            <p class="muted">No other users yet. Invite a friend to sign up!</p>
+        {% endif %}
+    </aside>
+
+    <section class="chat-panel" aria-label="Message conversation">
+        <div id="chat-header" class="chat-header">
+            <p class="muted">Select someone from the list to start chatting.</p>
+        </div>
+
+        <div id="messages" class="messages" aria-live="polite"></div>
+
+        <form id="message-form" class="composer" hidden>
+            <input type="text" id="message-input" maxlength="1000"
+                   placeholder="Type a message..." autocomplete="off" required>
+            <button type="submit" class="btn btn-primary">Send</button>
+        </form>
+    </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/chat.js') }}" defer></script>
+{% endblock %}

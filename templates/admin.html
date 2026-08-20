@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block title %}Admin panel · Messenger{% endblock %}
+
+{% block content %}
+<section class="admin-card">
+    <h1>Admin panel</h1>
+    <p class="muted">Add, ban, or remove user accounts.</p>
+
+    <h2>Add a user</h2>
+    <form method="post" action="{{ url_for('admin.add_user') }}" class="admin-add-form">
+        <input type="text" name="username" placeholder="Username" minlength="3" required
+               autocomplete="off" aria-label="New username">
+        <input type="password" name="password" placeholder="Password" minlength="6" required
+               autocomplete="new-password" aria-label="New password">
+        <button type="submit" class="btn btn-primary">Add user</button>
+    </form>
+
+    <h2>Users</h2>
+    <table class="admin-table">
+        <thead>
+            <tr>
+                <th>Username</th>
+                <th>Role</th>
+                <th>Status</th>
+                <th>Created</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for user in users %}
+                <tr>
+                    <td>
+                        {{ user['username'] }}
+                        {% if user['id'] == g.user['id'] %}
+                            <span class="badge">you</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ 'Admin' if user['is_admin'] else 'Member' }}</td>
+                    <td>{{ 'Banned' if user['is_banned'] else 'Active' }}</td>
+                    <td>{{ user['created_at'] }}</td>
+                    <td class="actions">
+                        {% if user['id'] != g.user['id'] %}
+                            <form method="post"
+                                  action="{{ url_for('admin.toggle_ban', user_id=user['id']) }}">
+                                <button type="submit" class="btn btn-small">
+                                    {{ 'Unban' if user['is_banned'] else 'Ban' }}
+                                </button>
+                            </form>
+                            <form method="post"
+                                  action="{{ url_for('admin.delete_user', user_id=user['id']) }}"
+                                  onsubmit="return confirm('Delete {{ user['username'] }} permanently?');">
+                                <button type="submit" class="btn btn-small btn-danger">Delete</button>
+                            </form>
+                        {% else %}
+                            <span class="muted">—</span>
+                        {% endif %}
+                    </td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</section>
+{% endblock %}
